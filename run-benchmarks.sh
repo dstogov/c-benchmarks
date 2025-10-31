@@ -4,6 +4,26 @@
 
 export LC_NUMERIC=
 
+if test -z "$GCC$GCC_O0$CLANG$PCC$CPROC$CPARSER$TCC$LACC$CHIBICC$CCOMP$EMCC$WASI_CLANG$C2M$IR$RCC"; then
+  GCC=gcc
+  GCC_O0=gcc
+  CLANG=clang
+  PCC=pcc
+  CPROC=cproc
+  CPARSER=cparser
+  TCC=tcc
+  LACC=lacc
+  CHIBICC=chibicc
+  CCOMP=ccomp
+  EMCC=emcc
+  WASI_CLANG=wasi-clang
+  WASMER=wasmer
+  WASMTIME=wasmtime
+  C2M=c2m
+  IR=ir
+  RCC=rcc
+fi
+
 srcdir=`dirname $0`
 tempc=__c-bench-temp.c
 temp=__c-bench-temp.out
@@ -85,72 +105,84 @@ runbench () {
   int main (void) {printf ("hi\n"); return 0;}
 EOF
   first=first
-  if gcc $tempc >/dev/null 2>&1; then
-      run "gcc -O2" "gcc -std=c99 -O2 -I$srcdir/c-benchmarks -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
-      if test x$short != xshort; then
-	 run "gcc -O0" "gcc -std=c99 -O0 -I$srcdir/c-benchmarks -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf"
+  if test -n "$GCC" && $GCC $tempc >/dev/null 2>&1; then
+      run "gcc -O2" "$GCC -std=c99 -O2 -I$srcdir -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
+      if test x$short != xshort && test -n "$GCC_O0"; then
+	 run "gcc -O0" "$GCC_O0 -std=c99 -O0 -I$srcdir -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf"
       fi
       first=
   fi
-  if test x$short != xshort && clang $tempc >/dev/null 2>&1; then
-      run "clang -O2" "clang -std=c99 -O2 -I$srcdir/c-benchmarks -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
+  if test x$short != xshort && test -n "$CLANG" && $CLANG $tempc >/dev/null 2>&1; then
+      run "clang -O2" "$CLANG -std=c99 -O2 -I$srcdir -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
       first=
   fi
-  if test x$short != xshort && pcc $tempc >/dev/null 2>&1; then
-      run "pcc -O" "pcc -O $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
+  if test x$short != xshort && test -n "$PCC" && $PCC $tempc >/dev/null 2>&1; then
+      run "pcc -O" "$PCC -O $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
       first=
   fi
-  if test x$short != xshort && cproc $tempc >/dev/null 2>&1; then
-      run "cproc" "cproc $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
+  if test x$short != xshort && test -n "$CPROC" && $CPROC $tempc >/dev/null 2>&1; then
+      run "cproc" "$CPROC $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
       first=
   fi
-  if test x$short != xshort && cparser $tempc >/dev/null 2>&1; then
-      run "cparser -O3" "cparser -O3 $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
+  if test x$short != xshort && test -n "$CPARSER" && $CPARSER $tempc >/dev/null 2>&1; then
+      run "cparser -O3" "$CPARSER -O3 $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
       first=
   fi
-  if test x$short != xshort && tcc $tempc >/dev/null 2>&1; then
-      run "tcc" "tcc -std=c11 -I$srcdir/c-benchmarks -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
+  if test x$short != xshort && test -n "$TCC" && $TCC $tempc >/dev/null 2>&1; then
+      run "tcc" "$TCC -std=c11 -I$srcdir -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
       first=
   fi
-  if test x$short != xshort && lacc $tempc >/dev/null 2>&1; then
-      run "lacc -O3" "lacc -O3 $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
+  if test x$short != xshort && test -n "$LACC" && $LACC $tempc >/dev/null 2>&1; then
+      run "lacc -O3" "$LACC -O3 $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
       first=
   fi
-  if test x$short != xshort && chibicc $tempc >/dev/null 2>&1; then
-      run "chibicc" "chibicc $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
+  if test x$short != xshort && test -n "$CHIBICC" && CHIBICC $tempc >/dev/null 2>&1; then
+      run "chibicc" "$CHIBICC $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
       first=
   fi
-  if test x$short != xshort && ccomp $tempc >/dev/null 2>&1; then
-      run "ccomp -O3" "ccomp -O3 $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
+  if test x$short != xshort && test -n "$CCOMP" && $CCOMP $tempc >/dev/null 2>&1; then
+      run "ccomp -O3" "$CCOMP -O3 $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
       first=
   fi
   if test x$short != xshort && ! grep -F setjmp.h $bench.c >/dev/null 2>&1; then
-    if emcc $tempc -s STANDALONE_WASM >/dev/null 2>&1 && wasmer run ./a.out.wasm >/dev/null 2>&1; then
-      run "emcc/wasmer" "emcc -s STANDALONE_WASM -s TOTAL_MEMORY=200mb $bench.c" "wasmer run ./a.out.wasm -- $arg" "$expect_out" "$inputf" $first
+    if test -n "$EMCC" && test -n "$WASMER" && $EMCC $tempc -s STANDALONE_WASM >/dev/null 2>&1 && $WASMER run ./a.out.wasm >/dev/null 2>&1; then
+      run "emcc/wasmer" "$EMCC -s STANDALONE_WASM -s TOTAL_MEMORY=200mb $bench.c" "$WASMER run ./a.out.wasm -- $arg" "$expect_out" "$inputf" $first
     fi
-    if emcc $tempc -s STANDALONE_WASM >/dev/null 2>&1 && wasmer run ./a.out.wasm >/dev/null 2>&1; then
-      run "emcc -O2/wasmer" "emcc -O2 -s STANDALONE_WASM -s TOTAL_MEMORY=200mb $bench.c" "wasmer run ./a.out.wasm -- $arg" "$expect_out" "$inputf" $first
+    if test -n "$EMCC" && test -n "$WASMER" && $EMCC $tempc -s STANDALONE_WASM >/dev/null 2>&1 && $WASMER run ./a.out.wasm >/dev/null 2>&1; then
+      run "emcc -O2/wasmer" "$EMCC -O2 -s STANDALONE_WASM -s TOTAL_MEMORY=200mb $bench.c" "$WASMER run ./a.out.wasm -- $arg" "$expect_out" "$inputf" $first
     fi
-    if wasi-clang $tempc >/dev/null 2>&1 && wasmer run --backend=singlepass ./a.out >/dev/null 2>&1; then
-      run "wasi -O2/wasmer singlepass" "wasi-clang -O2 $bench.c" "wasmer run --backend=singlepass ./a.out -- $arg" "$expect_out" "$inputf" $first
+    if test -n "$WASI_CLANG" && test -n "$WASMER" && $WASI_CLANG $tempc >/dev/null 2>&1 && $WASMER run --backend=singlepass ./a.out >/dev/null 2>&1; then
+      run "wasi -O2/wasmer singlepass" "$WASI_CLANG -O2 $bench.c" "$WASMER run --backend=singlepass ./a.out -- $arg" "$expect_out" "$inputf" $first
     fi
-    if wasi-clang $tempc >/dev/null 2>&1 && wasmer run --backend=cranelift ./a.out >/dev/null 2>&1; then
-      run "wasi -O2/wasmer cranelift" "wasi-clang -O2 $bench.c" "wasmer run --backend=cranelift ./a.out -- $arg" "$expect_out" "$inputf" $first
+    if test -n "$WASI_CLANG" && test -n "$WASMER" && $WASI_CLANG $tempc >/dev/null 2>&1 && $WASMER run --backend=cranelift ./a.out >/dev/null 2>&1; then
+      run "wasi -O2/wasmer cranelift" "$WASI_CLANG -O2 $bench.c" "$WASMER run --backend=cranelift ./a.out -- $arg" "$expect_out" "$inputf" $first
     fi
-    if wasi-clang $tempc >/dev/null 2>&1 && wasmer run --backend=llvm ./a.out >/dev/null 2>&1; then
-      run "wasi -O2/wasmer LLVM" "wasi-clang -O2 $bench.c" "wasmer run --backend=llvm ./a.out -- $arg" "$expect_out" "$inputf" $first
+    if test -n "$WASI_CLANG" && test -n "$WASMER" && $WASI_CLANG $tempc >/dev/null 2>&1 && $WASMER run --backend=llvm ./a.out >/dev/null 2>&1; then
+      run "wasi -O2/wasmer LLVM" "$WASI_CLANG -O2 $bench.c" "$WASMER run --backend=llvm ./a.out -- $arg" "$expect_out" "$inputf" $first
     fi
-    if wasi-clang $tempc >/dev/null 2>&1 && wasmtime --help >/dev/null 2>&1; then
-      run "wasi -O0/wasmtime" "wasi-clang -O0 $bench.c" "wasmtime ./a.out -- $arg" "$expect_out" "$inputf" $first
+    if test -n "$WASI_CLANG" && test -n "$WASTIME" && $WASI_CLANG $tempc >/dev/null 2>&1 && $WASMTIME --help >/dev/null 2>&1; then
+      run "wasi -O0/wasmtime" "$WASI_CLANG -O0 $bench.c" "$WASMTIME ./a.out -- $arg" "$expect_out" "$inputf" $first
     fi
-    if wasi-clang $tempc >/dev/null 2>&1 && wasmtime --help >/dev/null 2>&1; then
-      run "wasi -O2/wasmtime" "wasi-clang -O2 $bench.c" "wasmtime ./a.out -- $arg" "$expect_out" "$inputf" $first
+    if test -n "$WASI_CLANG" && test -n "$WASTIME" && $WASI_CLANG $tempc >/dev/null 2>&1 && $WASMTIME --help >/dev/null 2>&1; then
+      run "wasi -O2/wasmtime" "$WASI_CLANG -O2 $bench.c" "$WASMTIME ./a.out -- $arg" "$expect_out" "$inputf" $first
     fi
   fi
-  run "c2m -eg" "" "./c2m -I$srcdir/c-benchmarks -I. $bench.c -eg $arg" "$expect_out" "$inputf" $first
-  run "c2m -eb" "" "./c2m -I$srcdir/c-benchmarks -I. $bench.c -eb $arg" "$expect_out" "$inputf" $first
-  #  run "c2m -ei" "" "./c2m -I$srcdir/c-benchmarks -I. $bench.c -ei $arg" "$expect_out" "$inputf"
-  rm -f ./a.out
+  if test x$short != xshort && test -n "$C2M" && $C2M -h >/dev/null 2>&1; then
+    run "c2m -eg" "" "$C2M -I$srcdir -I. $bench.c -eg $arg" "$expect_out" "$inputf" $first
+  fi
+  if test x$short != xshort && test -n "$C2M" && $C2M -h >/dev/null 2>&1; then
+    run "c2m -eb" "" "$C2M -I$srcdir -I. $bench.c -eb $arg" "$expect_out" "$inputf" $first
+  fi
+  #if test x$short != xshort && test -n "$C2M" && $C2M -h >/dev/null 2>&1; then
+  #  run "c2m -ei" "" "$C2M -I$srcdir -I. $bench.c -ei $arg" "$expect_out" "$inputf"
+  #fi
+  if test x$short != xshort && test -n "$IR" && $CLANG $tempc >/dev/null 2>&1 && $IR --help >/dev/null 2>&1; then
+    run "ir/clang" "clang -Wno-everything -O -Xclang -disable-lifetime-markers -Xclang -disable-llvm-passes -w -c -emit-llvm -S -o tmp.ll $bench.c" "$IR --llvm-asm tmp.ll --run $arg" "$expect_out" "$inputf" $first
+  fi
+  if test x$short != xshort && test -n "$RCC" && $RCC --help >/dev/null 2>&1; then
+    run "rcc" "" "$RCC -O2 $bench.c --run $arg" "$expect_out" "$inputf" $first
+  fi
+  rm -f ./a.out ./tmp.ll
 }
 
 start_bench_num=$1
