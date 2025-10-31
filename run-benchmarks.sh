@@ -113,14 +113,14 @@ runbench () {
 EOF
   first=first
   if test -n "$GCC" && $GCC $tempc >/dev/null 2>&1; then
-      run "gcc -O2" "$GCC -std=c99 -O2 -I$srcdir -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
+      run "gcc -O2" "$GCC -std=c99 -O2 -D_POSIX_C_SOURCE=200809L -I$srcdir -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
       if test x$short != xshort && test -n "$GCC_O0"; then
-	 run "gcc -O0" "$GCC_O0 -std=c99 -O0 -I$srcdir -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf"
+	 run "gcc -O0" "$GCC_O0 -std=c99 -O0 -D_POSIX_C_SOURCE=200809L -I$srcdir -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf"
       fi
       first=
   fi
   if test x$short != xshort && test -n "$CLANG" && $CLANG $tempc >/dev/null 2>&1; then
-      run "clang -O2" "$CLANG -std=c99 -O2 -I$srcdir -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
+      run "clang -O2" "$CLANG -std=c99 -O2 -D_POSIX_C_SOURCE=200809L -I$srcdir -I. $bench.c -lm" "./a.out $arg" "$expect_out" "$inputf" $first
       first=
   fi
   if test x$short != xshort && test -n "$PCC" && $PCC $tempc >/dev/null 2>&1; then
@@ -201,7 +201,7 @@ fi
 short=$1
 
 bench_num=0
-for bench in array binary-trees except funnkuch-reduce hash hash2 heapsort lists matrix method-call mandelbrot nbody sieve spectral-norm strcat oggenc # ackermann fib random
+for bench in array binary-trees except funnkuch-reduce hash hash2 heapsort lists matrix method-call mandelbrot nbody sieve spectral-norm strcat oggenc gzip bzip2 minilua # ackermann fib random
 do
     if test $bench_num -ge $start_bench_num; then
 	b=$srcdir/$bench
