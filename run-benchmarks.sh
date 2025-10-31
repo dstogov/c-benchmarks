@@ -84,7 +84,14 @@ run () {
       fi
   fi
   if test x$ok = x;then echo $program: FAILED; return 1; fi
-  if test x$expect_out != x && ! cmp $expect_out $temp; then
+  if test x$bench = x./oggenc; then
+    if ! cmp ./oggenc.expect ./tmp.ogg; then
+      rm -f ./tmp.ogg
+      echo Unexpected output: tmp.ogg
+      return 1
+    fi
+    rm -f ./tmp.ogg
+  elif test x$expect_out != x && ! cmp $expect_out $temp; then
     echo Unexpected output:
     diff -up $expect_out $temp
     return 1
@@ -194,13 +201,13 @@ fi
 short=$1
 
 bench_num=0
-for bench in array binary-trees except funnkuch-reduce hash hash2 heapsort lists matrix method-call mandelbrot nbody sieve spectral-norm strcat  # ackermann fib random 
+for bench in array binary-trees except funnkuch-reduce hash hash2 heapsort lists matrix method-call mandelbrot nbody sieve spectral-norm strcat oggenc # ackermann fib random
 do
     if test $bench_num -ge $start_bench_num; then
 	b=$srcdir/$bench
 	if test -f $b.arg; then arg=`sh $b.arg`; else arg=; fi
 	echo "+++++ $bench_num:$bench $arg +++++"
-	runbench $b $arg
+	runbench $b "$arg"
     fi
     bench_num=`expr $bench_num + 1`
 done

@@ -1,0 +1,1 @@
+echo -q 1 -s 1 ./jfk_1963_0626_berliner.wav -o ./tmp.ogg
