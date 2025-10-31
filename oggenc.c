@@ -25,6 +25,11 @@
 #include <time.h>
 #include <unistd.h>
 
+extern int optind;
+extern char *optarg;
+
+extern char *strdup(const char *);
+
 struct option
 {
 # if (defined __STDC__ && __STDC__) || defined __cplusplus
