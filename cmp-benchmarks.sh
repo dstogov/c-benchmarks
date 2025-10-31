@@ -183,7 +183,7 @@ fi
 short=$1
 
 bench_num=0
-for bench in oggenc gzip bzip2 minilua # ackermann fib random
+for bench in oggenc gzip bzip2 minilua gcc # ackermann fib random
 do
     if test $bench_num -ge $start_bench_num; then
 	b=$srcdir/$bench

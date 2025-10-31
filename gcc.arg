@@ -1,0 +1,1 @@
+echo "-I./gcc-include -E -P ./gcc.c"
